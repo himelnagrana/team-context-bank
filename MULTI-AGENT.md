@@ -170,35 +170,28 @@ After that, all agents auto-sync to GitHub.
 
 ## Supported Agents
 
-### Cursor ✓
+### Primary (with native skills)
+- **Cursor** — Detects `~/.cursor`, installs skill + rule, auto-sync via stop hook
+- **Kiro** — Detects `.kiro/`, installs skill + steering, optional auto-sync hook
 
-- Detects `~/.cursor` directory
-- Installs skill + rule
-- Reads/writes via `team-context-bank` skill
-- Auto-sync via `stop` hook
+### Secondary (with instructions/rules)
+- **Claude** — Detects Claude Desktop paths, installs instructions, manual sync
+- **Windsurf** — Detects `.devin/`, installs rules, optional auto-sync hook
+- **Cline** — Detects `.clinerules/`, installs rules, optional auto-sync hook
+- **Roo** — Detects `.roo/`, installs rules, optional auto-sync hook
+- **Continue** — Detects continue config, installs rules, optional auto-sync hook
+- **Copilot** — Detects GitHub Copilot config, installs instructions, manual sync
+- **Antigravity** — Detects Antigravity config, installs instructions, manual sync
 
-### Kiro ✓
+### Extensible
 
-- Detects `~/.kiro` directory or `kiro` CLI
-- Installs skill + steering
-- Reads/writes via `team-context-bank` skill
-- Auto-sync via optional hook
+To add a new agent:
 
-### Claude ✓
+1. **Detect it** — Update `scripts/detect-agents.sh` with detection logic
+2. **Create assets** — Add agent-specific files to `agents/<agent-name>/`
+3. **Install** — Update `scripts/install-agent-assets.sh` with install logic
 
-- Detects `~/.claude` or Claude app directory
-- Installs instructions markdown
-- Manual read/write (ask Claude to access storage)
-- Manual sync via script
-
-### Others (Antigravity, etc.)
-
-Extensible architecture. To add a new agent:
-
-1. Create `agents/<agent-name>/` directory
-2. Add asset templates (skills, rules, instructions, etc.)
-3. Update `scripts/detect-agents.sh` to find the agent
-4. Update `scripts/install-agent-assets.sh` to install assets
+That's it. Config and sync are shared — no duplication needed.
 
 ## Troubleshooting
 
@@ -246,7 +239,6 @@ Both should point to `~/.team-context-bank/storage` (or your configured path).
 
 - `PROPOSAL.md` — Why this matters, share with team
 - `README.md` — Project overview
-- `cursor-setup/skills/team-context-bank/storage-setup.md` — Storage backend details
-- `agents/cursor/skills/team-context-bank/SKILL.md` — Cursor skill docs
-- `agents/kiro/skills/team-context-bank/SKILL.md` — Kiro skill docs
+- `IMPLEMENTATION-NOTES.md` — Technical details
+- Agent skill/rule/steering docs — See `agents/<agent-name>/`
 

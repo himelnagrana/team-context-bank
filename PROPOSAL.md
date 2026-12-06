@@ -39,8 +39,8 @@ Filenames include **username** so many contributors can append to the same topic
 
 - **Discoverability** — topic folders + `INDEX.md` instead of hunting chat history
 - **Attribution** — who decided what, and when
-- **Agent-ready** — Cursor rules/skills teach agents the read/write workflow
-- **Low ceremony** — interactive setup detects your Cursor install, git identity, and `gh` auth
+- **Agent-ready** — All agents (Cursor, Kiro, Claude, etc.) are configured to read/write automatically
+- **Low ceremony** — Interactive setup detects installed agents, git identity, and `gh` auth
 
 ## What the team would need to decide
 
@@ -53,27 +53,27 @@ Filenames include **username** so many contributors can append to the same topic
 
 | Option | Best for |
 |--------|----------|
-| **Private GitHub repo** | Engineering teams, version history, `gh` auto-sync |
-| **In-repo `.cursor/team-context-bank`** | Single product, memory colocated with code |
-| **Google Drive** | Non-engineers; weaker merge handling |
+| **Private GitHub repo** | Most teams; version history, easy sync |
+| **In-repo folder** | Single project, colocate with code |
+| **Google Drive** | Non-technical teams (weaker merge handling) |
 
-No repo exists yet. If adopted, the team creates `YOUR_ORG/team-context-bank` (or similar) at adoption time.
+No repo exists yet. If adopted, the team creates it at adoption time.
 
 ## Setup (only after adoption)
 
 One interactive command on each machine:
 
 ```bash
-bash ~/.cursor/team-context-bank/cursor-setup/setup.sh
+bash setup.sh
 ```
 
 The wizard:
 
-- Detects `~/.cursor` (rules, skills, existing context diary)
+- Detects installed agents (Cursor, Kiro, Claude, Windsurf, Cline, Roo, etc.)
 - Detects git identity and `gh` authentication
-- Optionally detects Claude Desktop config paths
 - Offers **local-only** mode (evaluate first) or **create/connect GitHub repo**
-- Installs rules, skills, and a session-end hook for automatic sync
+- Installs agent-specific configuration and assets
+- Sets up auto-sync hooks where applicable
 
 ## Example entry (abbreviated)
 

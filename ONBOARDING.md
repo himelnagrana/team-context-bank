@@ -1,26 +1,101 @@
-# Team Context Bank — Onboarding (post-adoption only)
+# Team Context Bank — Onboarding
 
-Use this **after** the team accepts [PROPOSAL.md](PROPOSAL.md) and creates a GitHub org/repo.
+Use this after the team accepts [PROPOSAL.md](PROPOSAL.md) and creates a GitHub repo (or decides on local-only).
 
-## Each developer
+## For each developer
 
-```bash
-bash ~/.cursor/team-context-bank/cursor-setup/setup.sh
-```
+### Step 1: Get the setup kit
 
-Pick option **3) Connect existing GitHub repo** and paste the team remote URL.
-
-Or clone first:
+Clone or download this repo:
 
 ```bash
-git clone git@github.com:YOUR_ORG/team-context-bank.git ~/.cursor/team-context-bank
-bash ~/.cursor/team-context-bank/cursor-setup/setup.sh
+git clone <this-repo-url> ~/team-context-bank-kit
+cd ~/team-context-bank-kit
 ```
 
-## Verify
+Or if already cloned:
 
 ```bash
-bash ~/.cursor/team-context-bank/cursor-setup/detect-environment.sh
+cd ~/team-context-bank-kit
 ```
 
-Restart Cursor. After a decision session, entries should appear in the remote without manual push prompts.
+### Step 2: Run setup
+
+```bash
+bash setup.sh
+```
+
+The script will:
+1. Detect your installed agents (Cursor, Kiro, Claude, etc.)
+2. Ask for your username, storage path, and sync mode
+3. Create `~/.team-context-bank/config.json`
+4. Install agent-specific assets
+5. Set up auto-sync hooks (where applicable)
+
+### Step 3: Connect to team repo (if team has GitHub)
+
+If the team has already created a GitHub repo:
+
+```bash
+bash setup.sh
+```
+
+Choose **option 3: Connect existing GitHub repo** and paste the remote URL.
+
+If you're setting up the GitHub repo:
+
+```bash
+bash setup.sh
+```
+
+Choose **option 2: Create GitHub repo** (requires `gh auth login`).
+
+### Step 4: Verify
+
+Check that your agent is configured:
+
+```bash
+# For Cursor
+cat ~/.cursor/team-context-bank-config.json | grep storagePath
+
+# For Kiro (from workspace)
+cat .kiro/settings/team-context-bank.json | grep storagePath
+
+# For Claude or others
+cat ~/.team-context-bank/config.json | grep storagePath
+```
+
+Restart your agent. All should point to `~/.team-context-bank/storage`.
+
+## After setup
+
+- **Start a session** — Use your agent normally
+- **At session end** — If you made decisions, the agent writes them to storage
+- **Auto-sync** (if configured) — Changes push to GitHub without prompting
+- **Read prior context** — Next session, agent will discover and summarize prior decisions
+
+## Troubleshooting
+
+**"Config not found"**
+```bash
+ls -la ~/.team-context-bank/config.json
+```
+
+**"My agent didn't install"**
+Check that it's actually installed:
+```bash
+bash scripts/detect-agents.sh
+```
+
+**"Sync failed"**
+Make sure `gh` is authenticated:
+```bash
+gh auth status
+```
+
+For local-only mode, sync skips silently — no error.
+
+## Support
+
+See [MULTI-AGENT.md](MULTI-AGENT.md) for full setup guide.
+See [AGENT-SUPPORT.md](AGENT-SUPPORT.md) for agent compatibility.

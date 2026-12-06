@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install agent-specific skills, rules, and steering from prototype templates.
+# Install agent-specific skills, rules, steering, and instructions.
 # Usage: bash install-agent-assets.sh [--force]
 
 set -euo pipefail
@@ -12,85 +12,118 @@ echo "║   Installing Agent-Specific Assets         ║"
 echo "╚════════════════════════════════════════════╝"
 echo
 
-# --- Cursor Skills ---
+install_agent_asset() {
+  local agent="$1"
+  local asset_type="$2"
+  local src="$3"
+  local dst="$4"
+  
+  if [[ -f "${src}" ]] || [[ -d "${src}" ]]; then
+    mkdir -p "$(dirname "${dst}")"
+    if [[ -e "${dst}" ]] && [[ "${FORCE}" != "--force" ]]; then
+      echo "  (skipped — ${dst} exists)"
+    else
+      rm -rf "${dst}"
+      cp -R "${src}" "${dst}"
+      echo "  ✓ ${asset_type} → ${dst}"
+    fi
+  fi
+}
+
+# --- Cursor ---
 if [[ -d "${HOME}/.cursor" ]]; then
   echo "Installing Cursor assets..."
-  CURSOR_SKILLS="${HOME}/.cursor/skills/team-context-bank"
-  mkdir -p "${CURSOR_SKILLS}"
-  
-  if [[ -d "${PROTO}/agents/cursor/skills/team-context-bank" ]]; then
-    if [[ -d "${CURSOR_SKILLS}" ]] && [[ "${FORCE}" != "--force" ]]; then
-      echo "  (skipped — ${CURSOR_SKILLS} exists)"
-    else
-      rm -rf "${CURSOR_SKILLS}"
-      cp -R "${PROTO}/agents/cursor/skills/team-context-bank" "${CURSOR_SKILLS}"
-      echo "  ✓ skills → ${CURSOR_SKILLS}"
-    fi
-  fi
-  
-  CURSOR_RULES="${HOME}/.cursor/rules/team-context-bank.mdc"
-  mkdir -p "${HOME}/.cursor/rules"
-  
-  if [[ -f "${PROTO}/agents/cursor/rules/team-context-bank.mdc" ]]; then
-    if [[ -f "${CURSOR_RULES}" ]] && [[ "${FORCE}" != "--force" ]]; then
-      echo "  (skipped — ${CURSOR_RULES} exists)"
-    else
-      cp "${PROTO}/agents/cursor/rules/team-context-bank.mdc" "${CURSOR_RULES}"
-      echo "  ✓ rules → ${CURSOR_RULES}"
-    fi
-  fi
+  install_agent_asset "cursor" "skills" \
+    "${PROTO}/agents/cursor/skills/team-context-bank" \
+    "${HOME}/.cursor/skills/team-context-bank"
+  install_agent_asset "cursor" "rules" \
+    "${PROTO}/agents/cursor/rules/team-context-bank.mdc" \
+    "${HOME}/.cursor/rules/team-context-bank.mdc"
 else
-  echo "⊘ Cursor not detected (skipping)"
+  echo "⊘ Cursor not detected"
 fi
 
-# --- Kiro Skills & Steering ---
-if [[ -d "${HOME}/.kiro" ]] || command -v kiro &>/dev/null; then
+# --- Kiro ---
+if [[ -d "${HOME}/.kiro" ]] || command -v kiro &>/dev/null 2>/dev/null; then
   echo "Installing Kiro assets..."
-  
-  KIRO_SKILLS=".kiro/skills/team-context-bank"
-  mkdir -p "${KIRO_SKILLS}"
-  
-  if [[ -d "${PROTO}/agents/kiro/skills/team-context-bank" ]]; then
-    if [[ -d "${KIRO_SKILLS}" ]] && [[ "${FORCE}" != "--force" ]]; then
-      echo "  (skipped — ${KIRO_SKILLS} exists in workspace)"
-    else
-      rm -rf "${KIRO_SKILLS}"
-      cp -R "${PROTO}/agents/kiro/skills/team-context-bank" "${KIRO_SKILLS}"
-      echo "  ✓ skills → ${KIRO_SKILLS}"
-    fi
-  fi
-  
-  KIRO_STEERING=".kiro/steering/team-context-bank.md"
-  mkdir -p ".kiro/steering"
-  
-  if [[ -f "${PROTO}/agents/kiro/steering/team-context-bank.md" ]]; then
-    if [[ -f "${KIRO_STEERING}" ]] && [[ "${FORCE}" != "--force" ]]; then
-      echo "  (skipped — ${KIRO_STEERING} exists in workspace)"
-    else
-      cp "${PROTO}/agents/kiro/steering/team-context-bank.md" "${KIRO_STEERING}"
-      echo "  ✓ steering → ${KIRO_STEERING}"
-    fi
-  fi
+  install_agent_asset "kiro" "skills" \
+    "${PROTO}/agents/kiro/skills/team-context-bank" \
+    ".kiro/skills/team-context-bank"
+  install_agent_asset "kiro" "steering" \
+    "${PROTO}/agents/kiro/steering/team-context-bank.md" \
+    ".kiro/steering/team-context-bank.md"
 else
-  echo "⊘ Kiro not detected (skipping)"
+  echo "⊘ Kiro not detected"
 fi
 
-# --- Claude Instructions ---
+# --- Claude ---
 if [[ -d "${HOME}/.claude" ]] || [[ -d "${HOME}/Library/Application Support/Claude" ]]; then
   echo "Installing Claude assets..."
-  CLAUDE_INSTRUCTIONS=".claude/team-context-bank.md"
-  
-  if [[ -f "${CLAUDE_INSTRUCTIONS}" ]] && [[ "${FORCE}" != "--force" ]]; then
-    echo "  (skipped — ${CLAUDE_INSTRUCTIONS} exists)"
-  else
-    mkdir -p "$(dirname "${CLAUDE_INSTRUCTIONS}")"
-    if [[ -f "${PROTO}/agents/claude/instructions/team-context-bank.md" ]]; then
-      cp "${PROTO}/agents/claude/instructions/team-context-bank.md" "${CLAUDE_INSTRUCTIONS}"
-      echo "  ✓ instructions → ${CLAUDE_INSTRUCTIONS}"
-    fi
-  fi
+  install_agent_asset "claude" "instructions" \
+    "${PROTO}/agents/claude/instructions/team-context-bank.md" \
+    ".claude/team-context-bank.md"
 else
-  echo "⊘ Claude not detected (skipping)"
+  echo "⊘ Claude not detected"
+fi
+
+# --- Windsurf ---
+if [[ -d "${HOME}/.windsurf" ]] || [[ -d "${HOME}/.devin" ]]; then
+  echo "Installing Windsurf assets..."
+  install_agent_asset "windsurf" "rules" \
+    "${PROTO}/agents/windsurf/rules/team-context-bank.md" \
+    ".devin/rules/team-context-bank.md"
+else
+  echo "⊘ Windsurf not detected"
+fi
+
+# --- Cline ---
+if [[ -d "${HOME}/.cline" ]] || [[ -d "${HOME}/.clinerules" ]]; then
+  echo "Installing Cline assets..."
+  install_agent_asset "cline" "rules" \
+    "${PROTO}/agents/cline/rules/team-context-bank.md" \
+    ".clinerules/team-context-bank.md"
+else
+  echo "⊘ Cline not detected"
+fi
+
+# --- Roo ---
+if [[ -d "${HOME}/.roo" ]] || command -v roo &>/dev/null 2>/dev/null; then
+  echo "Installing Roo assets..."
+  install_agent_asset "roo" "rules" \
+    "${PROTO}/agents/roo/rules/team-context-bank.md" \
+    ".roo/rules/team-context-bank.md"
+else
+  echo "⊘ Roo not detected"
+fi
+
+# --- Continue ---
+if [[ -d "${HOME}/.continue" ]] || command -v continue &>/dev/null 2>/dev/null; then
+  echo "Installing Continue assets..."
+  install_agent_asset "continue" "rules" \
+    "${PROTO}/agents/continue/rules/team-context-bank.md" \
+    ".continue/rules/team-context-bank.md"
+else
+  echo "⊘ Continue not detected"
+fi
+
+# --- Copilot ---
+if command -v copilot &>/dev/null 2>&1 || [[ -f "${HOME}/.config/copilot-cli/cli_state" ]]; then
+  echo "Installing Copilot assets..."
+  install_agent_asset "copilot" "instructions" \
+    "${PROTO}/agents/copilot/instructions/team-context-bank.md" \
+    ".copilot/team-context-bank.md"
+else
+  echo "⊘ Copilot not detected"
+fi
+
+# --- Antigravity ---
+if command -v antigravity &>/dev/null 2>&1 || [[ -d "${HOME}/.antigravity" ]]; then
+  echo "Installing Antigravity assets..."
+  install_agent_asset "antigravity" "instructions" \
+    "${PROTO}/agents/antigravity/instructions/team-context-bank.md" \
+    ".antigravity/team-context-bank.md"
+else
+  echo "⊘ Antigravity not detected"
 fi
 
 echo

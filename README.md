@@ -1,18 +1,18 @@
 # Team Context Bank
 
-A shared decision journal for teams. Works with Cursor, Kiro, Claude, and other LLM agents. Agents read prior team decisions before they start work, and write new decisions when a session settles something important.
+A shared decision journal for teams. Works with any LLM agent: Cursor, Kiro, Claude, Windsurf, Cline, Roo, Continue, Copilot, Antigravity, and more. Agents read prior team decisions before work and write new decisions when sessions settle something important.
 
-This repo holds the setup kit, not any team's decisions. Start with [PROPOSAL.md](PROPOSAL.md) to decide whether your team wants it. Use [ONBOARDING.md](ONBOARDING.md) after the team adopts it.
+This repo holds the setup kit, not team decisions. Start with [PROPOSAL.md](PROPOSAL.md) to decide whether your team wants it. Use [ONBOARDING.md](ONBOARDING.md) after the team adopts.
 
 ## What is in this repo
 
 | Path | What it is |
 |------|------------|
-| `PROPOSAL.md` | The idea, the trade-offs, and the questions for your team |
+| `PROPOSAL.md` | The idea, trade-offs, and questions for your team |
 | `ONBOARDING.md` | Steps for each developer after adoption |
-| `MULTI-AGENT.md` | Setup for Cursor, Kiro, Claude, and other agents |
-| `agents/` | Agent-specific assets (skills, rules, steering) |
-| `scripts/` | Shared sync and agent detection |
+| `MULTI-AGENT.md` | Setup guide for all supported agents |
+| `agents/` | Agent-specific assets (skills, rules, steering, instructions) |
+| `scripts/` | Setup, detection, and sync scripts |
 
 ## Quick Start
 
@@ -20,57 +20,70 @@ This repo holds the setup kit, not any team's decisions. Start with [PROPOSAL.md
 bash setup.sh
 ```
 
-Detects your installed agents (Cursor, Kiro, Claude, etc.), creates a universal config at `~/.team-context-bank/config.json`, and installs agent-specific assets.
+Auto-detects installed agents, creates universal config at `~/.team-context-bank/config.json`, and installs agent-specific assets for each one found.
 
-See [MULTI-AGENT.md](MULTI-AGENT.md) for full details.
+See [MULTI-AGENT.md](MULTI-AGENT.md) for full setup details.
 
-## Layout of team memory
+## How it works
 
-Your team's memory repo holds decisions in one folder per domain and topic:
+1. **Session start** — Agent discovers prior decisions from shared storage
+2. **Session end** — Agent writes decision entry (domain/topic/entry)
+3. **Auto-sync** — Changes push to GitHub automatically (if configured)
+
+## Storage layout
+
+Your team's memory holds decisions in domain/topic folders:
 
 ```
 <storagePath>/<domain>/<topic>/
-  INDEX.md
+  INDEX.md                    ← topic summary
   YYYY-MM-DD-<username>-<slug>.md
   YYYY-MM-DD-<username>-<slug>.json
 ```
 
-Each entry records context, decision, why, alternatives, follow-ups, and references. Never store secrets, tokens, or personal data.
+Each entry records: context, decision, why, alternatives, follow-ups, references. Never store secrets or personal data.
 
-## Setup
+## Setup on each machine
 
-1. Run `bash setup.sh`
-2. Answer prompts: username, storage path, sync mode
-3. Agents will auto-detect and install their own skills/rules/steering
-4. Start a session with any agent and use the `team-context-bank` skill
+After team adopts:
 
-## Supported Agents
+```bash
+bash setup.sh
+```
 
-- **Cursor** — skill + rule + auto-sync hook
-- **Kiro** — skill + steering + optional hook
-- **Claude** — instructions + manual sync
+Choose: local-only (evaluate), create GitHub repo, or connect existing repo. Setup installs assets for all detected agents.
 
-Add more agents by extending `scripts/detect-agents.sh` and `agents/` directory.
+## 9 Supported Agents
 
-## GitHub Integration
+Cursor, Kiro, Claude, Windsurf, Cline, Roo, Continue, Copilot, Antigravity — setup auto-detects which are installed and configures each one.
 
-After team adopts, connect a GitHub repo:
+See [MULTI-AGENT.md](MULTI-AGENT.md) for agent details and [AGENT-SUPPORT.md](AGENT-SUPPORT.md) for compatibility matrix.
+
+## GitHub Integration (Optional)
+
+After team adopts, one person creates a private GitHub repo:
 
 ```bash
 gh auth login
-# Edit config: set remote in ~/.team-context-bank/config.json
+# Run setup.sh and choose option 2: Create GitHub repo
 ```
 
-Auto-sync pushes after each session when `autoSync: true`.
+Others connect to it:
 
-For local-only mode, set `remote: null` in config.
+```bash
+bash setup.sh
+# Choose option 3: Connect existing GitHub repo
+# Paste the remote URL
+```
 
-## Before You Share
+Auto-sync pushes after each session when configured. For local-only mode, skip GitHub entirely.
 
-- Do not commit personal entries or config to public repos
+## Before sharing
+
+- Never commit personal entries or config to public repos
 - Create team repo as private
 - Review entries for sensitive details before pushing
 
 ## Status
 
-Idea and setup kit. Not adopted by any team yet.
+Setup kit ready for teams using any supported agent. Not yet adopted by any team.
