@@ -1,0 +1,59 @@
+---
+description: Team context bank — read shared topic context at session start, write decision entries at session end, auto-sync via gh.
+alwaysApply: true
+---
+
+# Team Context Bank
+
+Canonical store for durable technical decisions. Read before building; write after decision-heavy sessions.
+
+## Configuration
+
+Read `~/.cursor/team-context-bank-config.json` when present:
+
+- `storagePath` — local memory folder (default `~/.cursor/team-context-bank`)
+- `username` — contributor slug in filenames
+- `remote` / `github.owner` + `github.repo` — set only after team adopts; `null` = local only
+- `autoSync` — when true (default), push without asking the user
+
+If config is missing, use personal fallback at `~/.cursor/context-diary` (`context-diary` skill).
+
+## Session start — discover context
+
+When the task touches a known domain, feature, ticket, or prior decision:
+
+1. Infer `domain` and `topic` from request, open files, or branch.
+2. Search `storagePath` for `<domain>/<topic>/INDEX.md`.
+3. Read `INDEX.md` plus 2–3 newest entries.
+4. Briefly state prior team decisions; skip for trivial tasks.
+
+## Session end — write decisions
+
+Write when architecture, implementation, process, or review decisions were finalized. Skip trivial chats.
+
+## Entry layout
+
+```
+<storagePath>/<domain>/<topic>/
+  INDEX.md
+  YYYY-MM-DD-<username>-<slug>.md
+  YYYY-MM-DD-<username>-<slug>.json
+```
+
+Update `INDEX.md` with date, author, summary, link.
+
+## Required entry content
+
+Context, decision, why, alternatives, follow-ups, references. Keep `.md` and `.json` consistent.
+
+## Auto-sync (mandatory when configured)
+
+After writing or updating any memory file under `storagePath`:
+
+1. **Do not ask** the user for permission to sync when `autoSync` is true.
+2. Run immediately: `bash <storagePath>/scripts/gh-sync.sh --quiet`
+3. If remote is not configured, skip sync silently (local-only mode).
+
+The `stop` session hook also runs `gh-sync.sh` as a backup. Sync uses `gh`-authenticated git push.
+
+For templates and setup, follow the `team-context-bank` skill.
