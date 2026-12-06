@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "storagePath": "/Users/YOU/.team-context-bank/storage",
+  "username": "your-github-username",
+  "agents": {
+    "cursor": {
+      "enabled": true,
+      "configPath": "~/.cursor/team-context-bank-config.json",
+      "paths": {
+        "skills": "~/.cursor/skills/team-context-bank",
+        "rules": "~/.cursor/rules/team-context-bank.mdc"
+      }
+    },
+    "kiro": {
+      "enabled": true,
+      "configPath": ".kiro/settings/team-context-bank.json",
+      "paths": {
+        "skills": ".kiro/skills/team-context-bank",
+        "steering": ".kiro/steering/team-context-bank.md"
+      }
+    },
+    "claude": {
+      "enabled": false,
+      "paths": {
+        "instructions": ".claude/team-context-bank.md"
+      }
+    }
+  },
+  "git": {
+    "remote": null,
+    "sync": "gh",
+    "autoSync": true
+  },
+  "github": {
+    "owner": null,
+    "repo": "team-context-bank"
+  }
+}

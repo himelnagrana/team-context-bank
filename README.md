@@ -1,6 +1,6 @@
 # Team Context Bank
 
-A shared decision journal for teams that use Cursor or Claude with AI agents. Agents read prior team decisions before they start work, and write new decisions when a session settles something important.
+A shared decision journal for teams. Works with Cursor, Kiro, Claude, and other LLM agents. Agents read prior team decisions before they start work, and write new decisions when a session settles something important.
 
 This repo holds the setup kit, not any team's decisions. Start with [PROPOSAL.md](PROPOSAL.md) to decide whether your team wants it. Use [ONBOARDING.md](ONBOARDING.md) after the team adopts it.
 
@@ -10,58 +10,66 @@ This repo holds the setup kit, not any team's decisions. Start with [PROPOSAL.md
 |------|------------|
 | `PROPOSAL.md` | The idea, the trade-offs, and the questions for your team |
 | `ONBOARDING.md` | Steps for each developer after adoption |
-| `cursor-setup/` | Interactive setup, Cursor rules, and skills |
-| `scripts/` | Sync and repo-creation helpers (`gh` based) |
+| `MULTI-AGENT.md` | Setup for Cursor, Kiro, Claude, and other agents |
+| `agents/` | Agent-specific assets (skills, rules, steering) |
+| `scripts/` | Shared sync and agent detection |
 
-## Quick start (local only)
-
-Run the setup and choose **local only** until your team agrees:
-
-```bash
-git clone <this-repo-url> ~/team-context-bank-kit
-bash ~/team-context-bank-kit/cursor-setup/setup.sh
-```
-
-Detect what is installed without changing anything:
+## Quick Start
 
 ```bash
-bash cursor-setup/detect-environment.sh
-bash cursor-setup/detect-environment.sh --json
+bash setup.sh
 ```
 
-## Layout of a team's memory repo
+Detects your installed agents (Cursor, Kiro, Claude, etc.), creates a universal config at `~/.team-context-bank/config.json`, and installs agent-specific assets.
 
-Your team's memory repo holds decisions, not this kit. It uses one folder per domain and topic:
+See [MULTI-AGENT.md](MULTI-AGENT.md) for full details.
+
+## Layout of team memory
+
+Your team's memory repo holds decisions in one folder per domain and topic:
 
 ```
-<domain>/<topic>/
+<storagePath>/<domain>/<topic>/
   INDEX.md
   YYYY-MM-DD-<username>-<slug>.md
   YYYY-MM-DD-<username>-<slug>.json
 ```
 
-Each entry records the context, the decision, why it was made, the alternatives, follow-ups, and references. Entries never hold secrets, tokens, or personal data.
+Each entry records context, decision, why, alternatives, follow-ups, and references. Never store secrets, tokens, or personal data.
 
-## Connecting a GitHub repo (after adoption)
+## Setup
 
-Create the team repo as **private**, then connect it on each machine:
+1. Run `bash setup.sh`
+2. Answer prompts: username, storage path, sync mode
+3. Agents will auto-detect and install their own skills/rules/steering
+4. Start a session with any agent and use the `team-context-bank` skill
+
+## Supported Agents
+
+- **Cursor** — skill + rule + auto-sync hook
+- **Kiro** — skill + steering + optional hook
+- **Claude** — instructions + manual sync
+
+Add more agents by extending `scripts/detect-agents.sh` and `agents/` directory.
+
+## GitHub Integration
+
+After team adopts, connect a GitHub repo:
 
 ```bash
 gh auth login
-bash ~/team-context-bank-kit/scripts/create-github-repo.sh
+# Edit config: set remote in ~/.team-context-bank/config.json
 ```
 
-Set `storagePath`, `username`, and the remote in `~/.cursor/team-context-bank-config.json`. Use `cursor-setup/team-context-bank-config.example.json` as the starting point.
+Auto-sync pushes after each session when `autoSync: true`.
 
-## Auto-sync
+For local-only mode, set `remote: null` in config.
 
-When `autoSync` is `true`, the agent runs `scripts/gh-sync.sh --quiet` after it writes an entry. Local-only mode (`remote: null`) skips the push without an error.
+## Before You Share
 
-## Before you share your own copy
-
-- Do not commit your personal entries, config, or `.env` files to a shared repo.
-- Create the team repo as private unless the whole team has agreed to public.
-- Review entries for employer, client, or customer details before pushing.
+- Do not commit personal entries or config to public repos
+- Create team repo as private
+- Review entries for sensitive details before pushing
 
 ## Status
 

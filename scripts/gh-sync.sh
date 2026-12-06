@@ -1,91 +1,75 @@
 #!/usr/bin/env bash
-# Auto-commit and push team context bank changes via gh-authenticated git.
-# Called by session-end hook and by agents after writing entries.
-# Usage: gh-sync.sh [--quiet]
+# Shared sync script: commit + push team context bank via gh.
+# Usage: bash gh-sync.sh [--quiet] [--force]
+# Works for Cursor, Kiro, Claude, or any agent.
 
 set -euo pipefail
 
-QUIET=false
-[[ "${1:-}" == "--quiet" ]] && QUIET=true
+QUIET="${1:-}"
+FORCE="${2:-}"
+CONFIG_FILE="${HOME}/.team-context-bank/config.json"
 
-log() { $QUIET || echo "$*"; }
+# Fallback to old Cursor config location for backward compat
+if [[ ! -f "${CONFIG_FILE}" ]]; then
+  CONFIG_FILE="${HOME}/.cursor/team-context-bank-config.json"
+fi
 
-CONFIG="${HOME}/.cursor/team-context-bank-config.json"
-if [[ ! -f "${CONFIG}" ]]; then
-  log "gh-sync: no config"
+if [[ ! -f "${CONFIG_FILE}" ]]; then
+  [[ "${QUIET}" != "--quiet" ]] && echo "⊘ Config not found: ${CONFIG_FILE}" >&2
   exit 0
 fi
 
-if ! command -v python3 &>/dev/null; then
-  log "gh-sync: python3 required"
+# Parse config
+parse_json() {
+  python3 -c "import json, sys; d = json.load(open('$1')); print(d.get('$2', ''))" 2>/dev/null || echo ""
+}
+
+STORAGE="$(parse_json "${CONFIG_FILE}" "storagePath")"
+REMOTE="$(parse_json "${CONFIG_FILE}" "remote")"
+SYNC_MODE="$(parse_json "${CONFIG_FILE}" "sync")"
+
+# Validation
+if [[ -z "${STORAGE}" ]]; then
+  [[ "${QUIET}" != "--quiet" ]] && echo "✗ storagePath not in config" >&2
   exit 1
 fi
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-eval "$(python3 "${SCRIPT_DIR}/load_config.py")"
-
-if [[ "${AUTO_SYNC}" != "true" ]]; then
-  log "gh-sync: autoSync disabled"
+if [[ -z "${REMOTE}" ]] || [[ "${REMOTE}" == "null" ]]; then
+  # Local-only mode — no-op
+  [[ "${QUIET}" != "--quiet" ]] && echo "⊘ Local-only mode (no remote configured)" >&2
   exit 0
 fi
 
-if [[ -z "${STORAGE}" || ! -d "${STORAGE}" ]]; then
-  log "gh-sync: storage path missing"
-  exit 0
+# --- Sync ---
+if [[ ! -d "${STORAGE}/.git" ]]; then
+  [[ "${QUIET}" != "--quiet" ]] && echo "✗ Not a git repo: ${STORAGE}" >&2
+  exit 1
 fi
 
 cd "${STORAGE}"
 
-if [[ ! -d .git ]]; then
-  log "gh-sync: not a git repo (local-only mode)"
-  exit 0
+# Check for changes
+if ! git diff-index --quiet HEAD 2>/dev/null; then
+  # Stage all changes under storagePath
+  git add -A
+  
+  # Commit
+  BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'main')"
+  TIMESTAMP="$(date +%Y-%m-%d_%H:%M:%S)"
+  git commit -m "Team context bank sync — ${TIMESTAMP}" || true
+  
+  [[ "${QUIET}" != "--quiet" ]] && echo "✓ Committed changes"
 fi
 
-# Resolve remote from config or github.owner/repo
-if [[ -z "${REMOTE}" && -n "${GH_OWNER}" ]]; then
-  REMOTE="git@github.com:${GH_OWNER}/${GH_REPO}.git"
-  if ! git remote get-url origin &>/dev/null; then
-    git remote add origin "${REMOTE}"
-  else
-    git remote set-url origin "${REMOTE}"
-  fi
+# Push
+if command -v gh &>/dev/null; then
+  gh auth setup-git --hostname github.com 2>/dev/null || true
+  git push -u origin "${BRANCH:-main}" 2>/dev/null || {
+    [[ "${QUIET}" != "--quiet" ]] && echo "⚠ Push failed — check gh auth" >&2
+  }
+  [[ "${QUIET}" != "--quiet" ]] && echo "✓ Pushed to ${REMOTE}"
+else
+  [[ "${QUIET}" != "--quiet" ]] && echo "⚠ gh CLI not found — skipping push" >&2
 fi
 
-if [[ -z "${REMOTE}" ]]; then
-  log "gh-sync: no remote configured (local-only)"
-  exit 0
-fi
-
-if ! command -v gh &>/dev/null; then
-  log "gh-sync: gh CLI not installed"
-  exit 1
-fi
-
-if ! gh auth status -h github.com &>/dev/null 2>&1; then
-  log "gh-sync: gh not authenticated"
-  exit 1
-fi
-
-# Ensure gh provides git credentials
-gh auth setup-git -h github.com &>/dev/null || true
-
-if [[ -n "${GH_OWNER}" ]]; then
-  if ! gh api "repos/${GH_OWNER}/${GH_REPO}" &>/dev/null 2>&1; then
-    log "gh-sync: remote repo ${GH_OWNER}/${GH_REPO} does not exist yet"
-    exit 0
-  fi
-fi
-
-git add -A
-if git diff --cached --quiet; then
-  log "gh-sync: nothing to commit"
-  exit 0
-fi
-
-MSG="memory: auto-sync by ${USERNAME:-unknown} ($(date +%Y-%m-%d))"
-git commit -m "${MSG}"
-
-BRANCH="$(git branch --show-current 2>/dev/null || echo main)"
-git pull --rebase origin "${BRANCH}" 2>/dev/null || true
-git push -u origin "${BRANCH}"
-log "gh-sync: pushed to ${REMOTE}"
+exit 0

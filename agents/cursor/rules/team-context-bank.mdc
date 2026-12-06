@@ -9,14 +9,16 @@ Canonical store for durable technical decisions. Read before building; write aft
 
 ## Configuration
 
-Read `~/.cursor/team-context-bank-config.json` when present:
+Reads from universal config: `~/.team-context-bank/config.json`
 
-- `storagePath` — local memory folder (default `~/.cursor/team-context-bank`)
+Fallback: `~/.cursor/team-context-bank-config.json`
+
+- `storagePath` — local memory folder
 - `username` — contributor slug in filenames
 - `remote` / `github.owner` + `github.repo` — set only after team adopts; `null` = local only
-- `autoSync` — when true (default), push without asking the user
+- `autoSync` — when true (default), push without asking
 
-If config is missing, use personal fallback at `~/.cursor/context-diary` (`context-diary` skill).
+If neither config exists, use personal fallback: `~/.cursor/context-diary` (context-diary skill).
 
 ## Session start — discover context
 
@@ -51,9 +53,10 @@ Context, decision, why, alternatives, follow-ups, references. Keep `.md` and `.j
 After writing or updating any memory file under `storagePath`:
 
 1. **Do not ask** the user for permission to sync when `autoSync` is true.
-2. Run immediately: `bash <storagePath>/scripts/gh-sync.sh --quiet`
+2. Run immediately: `bash ~/.team-context-bank/scripts/gh-sync.sh --quiet`
 3. If remote is not configured, skip sync silently (local-only mode).
 
 The `stop` session hook also runs `gh-sync.sh` as a backup. Sync uses `gh`-authenticated git push.
 
 For templates and setup, follow the `team-context-bank` skill.
+
