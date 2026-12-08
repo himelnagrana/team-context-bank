@@ -13,6 +13,7 @@ This repo holds the setup kit, not team decisions. Start with [PROPOSAL.md](PROP
 | `MULTI-AGENT.md` | Setup guide for all supported agents |
 | `agents/` | Agent-specific assets (skills, rules, steering, instructions) |
 | `scripts/` | Setup, detection, and sync scripts |
+| `LICENSE` | MIT license |
 
 ## Quick Start
 
@@ -83,6 +84,14 @@ Auto-sync pushes after each session when configured. For local-only mode, skip G
 - Never commit personal entries or config to public repos
 - Create team repo as private
 - Review entries for sensitive details before pushing
+
+## Inspiration
+
+The capture rule (store decisions, chosen paths, discoveries, and sources; leave open exploration out; keep an older entry when a later one overrides it) was inspired by [mbank](https://github.com/PavlovicDzFilip/mbank). mbank is a separate MCP memory server. This repo does not include its code.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Himel Nag Rana.
 
 ## Status
 
