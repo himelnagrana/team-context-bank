@@ -19,14 +19,26 @@ if [[ ! -f "${CONFIG_FILE}" ]]; then
   exit 0
 fi
 
-# Parse config
-parse_json() {
-  python3 -c "import json, sys; d = json.load(open('$1')); print(d.get('$2', ''))" 2>/dev/null || echo ""
+# Parse config (nested git.* for universal config; top-level for legacy)
+parse_config() {
+  python3 -c '
+import json, sys
+d = json.load(open(sys.argv[1]))
+git = d.get("git") or {}
+storage = d.get("storagePath") or ""
+remote = git.get("remote") if "remote" in git else d.get("remote")
+sync = git.get("sync") if "sync" in git else d.get("sync")
+print(storage)
+print("" if remote in (None, "null") else remote)
+print(sync or "")
+' "$1"
 }
 
-STORAGE="$(parse_json "${CONFIG_FILE}" "storagePath")"
-REMOTE="$(parse_json "${CONFIG_FILE}" "remote")"
-SYNC_MODE="$(parse_json "${CONFIG_FILE}" "sync")"
+CONFIG_VALUES="$(parse_config "${CONFIG_FILE}")"
+STORAGE="$(printf '%s\n' "${CONFIG_VALUES}" | sed -n '1p')"
+REMOTE="$(printf '%s\n' "${CONFIG_VALUES}" | sed -n '2p')"
+SYNC_MODE="$(printf '%s\n' "${CONFIG_VALUES}" | sed -n '3p')"
+: "${SYNC_MODE:=}"
 
 # Validation
 if [[ -z "${STORAGE}" ]]; then
@@ -35,7 +47,7 @@ if [[ -z "${STORAGE}" ]]; then
 fi
 
 if [[ -z "${REMOTE}" ]] || [[ "${REMOTE}" == "null" ]]; then
-  # Local-only mode — no-op
+  # Local-only mode - no-op
   [[ "${QUIET}" != "--quiet" ]] && echo "⊘ Local-only mode (no remote configured)" >&2
   exit 0
 fi
@@ -47,29 +59,25 @@ if [[ ! -d "${STORAGE}/.git" ]]; then
 fi
 
 cd "${STORAGE}"
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'main')"
 
 # Check for changes
 if ! git diff-index --quiet HEAD 2>/dev/null; then
-  # Stage all changes under storagePath
   git add -A
-  
-  # Commit
-  BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'main')"
   TIMESTAMP="$(date +%Y-%m-%d_%H:%M:%S)"
-  git commit -m "Team context bank sync — ${TIMESTAMP}" || true
-  
+  git commit -m "Team context bank sync - ${TIMESTAMP}" || true
   [[ "${QUIET}" != "--quiet" ]] && echo "✓ Committed changes"
 fi
 
 # Push
 if command -v gh &>/dev/null; then
   gh auth setup-git --hostname github.com 2>/dev/null || true
-  git push -u origin "${BRANCH:-main}" 2>/dev/null || {
-    [[ "${QUIET}" != "--quiet" ]] && echo "⚠ Push failed — check gh auth" >&2
+  git push -u origin "${BRANCH}" 2>/dev/null || {
+    [[ "${QUIET}" != "--quiet" ]] && echo "⚠ Push failed - check gh auth" >&2
   }
   [[ "${QUIET}" != "--quiet" ]] && echo "✓ Pushed to ${REMOTE}"
 else
-  [[ "${QUIET}" != "--quiet" ]] && echo "⚠ gh CLI not found — skipping push" >&2
+  [[ "${QUIET}" != "--quiet" ]] && echo "⚠ gh CLI not found - skipping push" >&2
 fi
 
 exit 0

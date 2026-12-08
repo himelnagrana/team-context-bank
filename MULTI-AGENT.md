@@ -112,13 +112,22 @@ For Claude, manually check the storage path or ask the agent to read from it.
 
 ### Session End — Write Decision
 
-When session involved material architecture, implementation, or design decisions:
+Write when the session landed a decision or chosen path (including a temporary one), a discovery that is not already in the repo or the topic index, or used an external source. Sources are logged even when no decision landed. A later entry may override an earlier one. Keep the old entry and point `INDEX.md` at the current stance.
+
+Skip open exploration and already-known tiny chatter. Natural-language marks:
+
+- Hold (do not file that stretch): "Let's brainstorm", "We need to figure this out first", "What others are doing", "Just thinking out loud", "Not a decision yet". Sources found inside a hold are still logged.
+- Keep (must store the conclusion): "I think we need to remember this", "This seems like the way to go", "Let's go with this", "Lock this in", "We decided". A keep phrase wins over a hold.
+
+Match close variants. Lists are overridable via `capture.holdPhrases` and `capture.keepPhrases` in config.
 
 1. Write entry to `~/.team-context-bank/storage/<domain>/<topic>/`
    - `YYYY-MM-DD-<username>-<slug>.md`
    - `YYYY-MM-DD-<username>-<slug>.json`
 2. Update `INDEX.md` with entry metadata
 3. Auto-sync runs (if `autoSync: true`)
+
+External sources on `references` are objects: `url`, `title`, `kind` (`docs`, `site`, `forum`, `community`, `repository`), `usedFor`, `accessed`. Store the pointer and our takeaway. Do not paste the page.
 
 Both Cursor and Kiro have `team-context-bank` skill that creates proper structure.
 

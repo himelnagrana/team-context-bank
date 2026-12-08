@@ -20,11 +20,31 @@ When task relates to domain, feature, or prior decision:
 3. Read INDEX.md plus 2–3 newest entries.
 4. Briefly state prior decisions; skip trivial tasks.
 
-## Session end — write decisions
+## Session end - what to write
 
-Write when session finalized material architecture, implementation, or design decisions.
+Bias toward a trail a later teammate can follow, including solo work and temporary calls. A later entry may override an earlier one. Keep the old entry. Point the `INDEX.md` summary at the current stance.
 
-Skip trivial work with no alternatives.
+Write an entry when any of these happened:
+
+- A decision or chosen path, including a temporary one.
+- A discovery that is not already in the repo, the docs, or this topic index.
+- The session used an external source (docs, website, community, forum, repository). Log sources even when no decision landed. If the session was only research, write a short sources entry.
+
+One entry per decision, path, discovery, or source set. Distill into context, decision, why, alternatives, follow-ups, references. Do not archive the transcript.
+
+Skip only open exploration that has not landed, and already-known tiny chatter: walkthroughs of known code, typo fixes, and implementation talk with no choice, no finding, and no source.
+
+### Phrase marks
+
+Match the meaning, including close variants. Read `capture.holdPhrases` and `capture.keepPhrases` from config when present. Otherwise use these defaults.
+
+**Hold** (do not file this stretch of talk): "Let's brainstorm", "We need to figure this out first", "What others are doing", "Just thinking out loud", "Not a decision yet". A hold lasts until a decision lands or a keep phrase appears. Sources found inside a hold are still logged.
+
+**Keep** (must store the conclusion around this phrase): "I think we need to remember this", "This seems like the way to go", "Let's go with this", "Lock this in", "We decided". A keep phrase wins over a hold.
+
+### References
+
+Every external source used in the session is an object on `references`: `url`, `title`, `kind` (`docs`, `site`, `forum`, `community`, or `repository`), `usedFor` (one line), `accessed` (`YYYY-MM-DD`). Store the pointer and our takeaway. Do not paste the page. Code paths and tickets may stay plain strings. No secrets or personal data.
 
 ## Entry layout
 
@@ -44,7 +64,7 @@ Both files must include:
 - Decision — what was decided and why
 - Alternatives considered — options rejected and why
 - Follow-ups — remaining tasks
-- References — code paths, tickets, docs
+- References — external sources as objects (`url`, `title`, `kind`, `usedFor`, `accessed`). Code paths and tickets may be plain strings.
 
 ## Auto-sync
 

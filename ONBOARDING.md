@@ -70,7 +70,7 @@ Restart your agent. All should point to `~/.team-context-bank/storage`.
 ## After setup
 
 - **Start a session** — Use your agent normally
-- **At session end** — If you made decisions, the agent writes them to storage
+- **At session end** — The agent logs decisions, chosen paths, discoveries, and sources that were used, including temporary calls a later entry can override. Say "this seems like the way to go" to force a write, or "let's brainstorm" to keep that stretch out of the bank.
 - **Auto-sync** (if configured) — Changes push to GitHub without prompting
 - **Read prior context** — Next session, agent will discover and summarize prior decisions
 

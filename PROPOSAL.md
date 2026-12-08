@@ -32,7 +32,7 @@ Filenames include **username** so many contributors can append to the same topic
 | Phase | Behavior |
 |-------|----------|
 | **Session start** | Agent infers topic from task/files/branch, reads `INDEX.md` + recent entries, summarizes prior team stance |
-| **Session end** | After real decisions, agent writes `.md` + `.json`, updates `INDEX.md` |
+| **Session end** | After a decision, chosen path, discovery, or external source, agent writes `.md` + `.json` and updates `INDEX.md`. Temporary decisions stay in history. Open brainstorms stay out. |
 | **Sync** | Changes push to a shared GitHub repo automatically via `gh` (no manual “please push”) |
 
 ## What teammates get
@@ -104,7 +104,7 @@ Keep a 5-minute TTL and add explicit invalidation on price writes.
 |------|------------|
 | Stale or wrong entries | `INDEX.md` summary updated when decisions change; history kept |
 | Secrets in entries | Rule forbids tokens/PII; review in PRs if desired |
-| Noise from trivial sessions | Write only when architecture/process decisions happen |
+| Noise from trivial sessions | Log decisions, paths, discoveries, and sources. Skip open brainstorms and already-known tiny chatter. Natural-language hold and keep phrases. |
 | Merge conflicts on `INDEX.md` | Append-only rows; prefer one entry file per session |
 
 ## Pilot suggestion

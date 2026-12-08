@@ -1,6 +1,6 @@
 # Team Context Bank
 
-A shared decision journal for teams. Works with any LLM agent: Cursor, Kiro, Claude, Windsurf, Cline, Roo, Continue, Copilot, Antigravity, and more. Agents read prior team decisions before work and write new decisions when sessions settle something important.
+A shared decision journal for teams. Works with any LLM agent: Cursor, Kiro, Claude, Windsurf, Cline, Roo, Continue, Copilot, Antigravity, and more. Agents read prior team decisions before work and write decisions, chosen paths, discoveries, and the external sources a session used.
 
 This repo holds the setup kit, not team decisions. Start with [PROPOSAL.md](PROPOSAL.md) to decide whether your team wants it. Use [ONBOARDING.md](ONBOARDING.md) after the team adopts.
 
@@ -27,7 +27,7 @@ See [MULTI-AGENT.md](MULTI-AGENT.md) for full setup details.
 ## How it works
 
 1. **Session start** — Agent discovers prior decisions from shared storage
-2. **Session end** — Agent writes decision entry (domain/topic/entry)
+2. **Session end** — Agent writes a decision, path, discovery, or the sources that were used. Open brainstorms and already-known tiny chatter stay out. Say "this seems like the way to go" to force a write, or "let's brainstorm" to hold that stretch.
 3. **Auto-sync** — Changes push to GitHub automatically (if configured)
 
 ## Storage layout
@@ -41,7 +41,7 @@ Your team's memory holds decisions in domain/topic folders:
   YYYY-MM-DD-<username>-<slug>.json
 ```
 
-Each entry records: context, decision, why, alternatives, follow-ups, references. Never store secrets or personal data.
+Each entry records: context, decision, why, alternatives, follow-ups, references. External sources store a URL, title, kind, one-line takeaway, and the date accessed. Never store secrets, personal data, or pasted page content.
 
 ## Setup on each machine
 

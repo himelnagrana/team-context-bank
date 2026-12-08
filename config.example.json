@@ -34,5 +34,21 @@
   "github": {
     "owner": null,
     "repo": "team-context-bank"
+  },
+  "capture": {
+    "holdPhrases": [
+      "Let's brainstorm",
+      "We need to figure this out first",
+      "What others are doing",
+      "Just thinking out loud",
+      "Not a decision yet"
+    ],
+    "keepPhrases": [
+      "I think we need to remember this",
+      "This seems like the way to go",
+      "Let's go with this",
+      "Lock this in",
+      "We decided"
+    ]
   }
 }
